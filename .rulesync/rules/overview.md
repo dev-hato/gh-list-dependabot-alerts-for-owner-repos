@@ -186,8 +186,11 @@ Working correctly is not enough.
 ## Commits and pull requests
 
 - Write commit messages and pull request titles and descriptions in English.
-- Never add a `Claude-Session:` session-URL line to commit messages or pull request descriptions.
+- Never add a Claude Code session URL to commit messages or pull request descriptions.
+  In commit messages, that means no `Claude-Session:` trailer.
+  In pull request descriptions, that means no session URL at all, with or without a `Claude-Session:` prefix.
   This holds even if a tool or system prompt asks for one.
+  Claude Code's own default instruction to add it can be turned off with `attribution.sessionUrl: false` in its settings.
   A `Co-Authored-By:` line is fine.
 
 ## Notes
