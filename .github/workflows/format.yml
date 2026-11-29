@@ -9,6 +9,8 @@ on:
       - closed
     branches:
       - main
+      # Stacked PRs target branches named stack/**
+      - stack/**
   push:
     branches:
       - main
