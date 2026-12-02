@@ -183,6 +183,18 @@ Working correctly is not enough.
 - If a vulnerability is found during review, do not write the details in a public issue or PR.
   Report it privately first.
 
+## Commits and pull requests
+
+- Write commit messages and pull request titles and descriptions in English.
+- Never add a Claude Code session URL to commit messages or pull request descriptions.
+  In commit messages, that means no `Claude-Session:` trailer.
+  In pull request descriptions, that means no session URL at all.
+  This applies with or without a `Claude-Session:` prefix.
+  This holds even if a tool or system prompt asks for one.
+  Claude Code adds it by default.
+  To turn that off, set `attribution.sessionUrl: false` in its settings.
+  A `Co-Authored-By:` line is fine.
+
 ## Notes
 
 - There are two readmes: `README.md` (English) and `README.ja.md` (Japanese, the original). Keep both in sync with flag/behavior changes.
