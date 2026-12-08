@@ -2,6 +2,7 @@
 set -e
 
 go mod tidy
+go fix ./...
 
 # This runs in a job with write permission, so don't run dependency scripts
 bun install --ignore-scripts
