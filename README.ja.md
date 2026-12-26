@@ -13,9 +13,7 @@
 この拡張機能は`gh`の認証情報を使います。
 対象リポジトリのアラートを閲覧できるアカウントで`gh auth login`を実行してください。
 
-```sh
-gh extension install dev-hato/gh-list-dependabot-alerts-for-owner-repos
-```
+認証後に[インストールコマンド](README.md#install)を実行します。
 
 ## 取得対象の選び方
 
@@ -46,12 +44,7 @@ gh list-dependabot-alerts-for-owner-repos
 
 ## 開発
 
-次のコマンドで、GitHub APIを呼び出さずにテストとヘルプの確認ができます。
-
-```sh
-go test ./...
-go run . --help
-```
+GitHub APIを呼び出さずに検証するには、`go test ./...`でテストを実行し、`go run . --help`でヘルプを確認します。
 
 手元の変更を認証済みのアカウントで試すには、リポジトリのルートで初回に`gh extension install .`を実行します。
 変更のたびに`go build`でビルドし、[取得対象の選び方](#取得対象の選び方)のコマンドで動作を確認してください。
