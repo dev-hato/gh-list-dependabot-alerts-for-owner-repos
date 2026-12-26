@@ -6,8 +6,8 @@ List **open** Dependabot alerts as JSON with the GitHub CLI.
 
 ## Install
 
-Authenticate with `gh auth login` using an account that can view alerts for
-the target repositories. The extension uses the credentials of `gh`.
+Use `gh auth login` to sign in with an account that can view alerts for
+the target repositories.
 
 ```sh
 gh extension install dev-hato/gh-list-dependabot-alerts-for-owner-repos
@@ -15,8 +15,7 @@ gh extension install dev-hato/gh-list-dependabot-alerts-for-owner-repos
 
 ## Choose a scope
 
-To query an organization, replace `octo-org` with its login. The extension
-uses the organization's alerts endpoint directly.
+For an organization, replace `octo-org` with its login.
 
 ```sh
 gh list-dependabot-alerts-for-owner-repos --org octo-org
@@ -34,14 +33,14 @@ Use `--help` or `-h` to see the options.
 
 ## Reading the result
 
-- Standard output contains one JSON array. An empty result is `[]`. Fields
-  absent from GitHub's response may be omitted.
+- After fetching all pages, the extension prints one JSON array to standard
+  output. An empty result is `[]`. Fields absent from GitHub's response may
+  be omitted.
 - `Call <path>` on standard error shows progress. Personal repositories are
   queried in parallel, but all requests share one rate limiter.
   A pause between requests is normal.
 - A failed fetch or an exceeded response limit stops the command with exit
-  code 1. Check the exit status before processing the output. The extension
-  collects all pages before printing the array.
+  code 1. Check the exit status before processing the output.
 
 ### Example output
 
