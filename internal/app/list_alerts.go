@@ -86,19 +86,7 @@ func (c *GithubClient) ListAlerts(ctx context.Context, org string) ([]SmallDepen
 }
 
 func (c *GithubClient) ListAlertsForOrg(ctx context.Context, org string) ([]SmallDependabotAlert, error) {
-	listOrgAlertsURL, err := OrgScope.OpenAlertsURL(org)
-	if err != nil {
-		return nil, errors.Wrap(err, "Failed to OpenAlertsURL")
-	}
-
-	alerts, err := NewPageFetcher[DependabotAlert](c).FetchAllPages(ctx, listOrgAlertsURL)
-	if err != nil {
-		return nil, errors.Wrap(err, "Failed to FetchAllPages")
-	}
-
-	return slice.Map(alerts, func(alert DependabotAlert) SmallDependabotAlert {
-		return alert.ToSmall(alert.ToSmallRepository())
-	}), nil
+	return c.fetchOpenAlerts(ctx, alertsTarget{scope: OrgScope, name: org})
 }
 
 // IsDependabotAlertsDisabled reports whether err is the 403 GitHub returns
@@ -116,20 +104,37 @@ func IsDependabotAlertsDisabled(err error) bool {
 // FetchAlertsForRepo fetches the open Dependabot alerts for a single "owner/repo".
 // It returns (nil, nil) when Dependabot alerts are disabled for the repository.
 func (c *GithubClient) FetchAlertsForRepo(ctx context.Context, ownerRepo string) ([]SmallDependabotAlert, error) {
-	listRepoAlertsURL, err := RepoScope.OpenAlertsURL(ownerRepo)
+	return c.fetchOpenAlerts(ctx, alertsTarget{scope: RepoScope, name: ownerRepo})
+}
+
+type alertsTarget struct {
+	scope AlertsScope
+	name  string
+}
+
+// Both endpoints use the same filtering and pagination. Only the repository
+// endpoint omits the repository field and can report disabled alerts as empty.
+func (c *GithubClient) fetchOpenAlerts(ctx context.Context, target alertsTarget) ([]SmallDependabotAlert, error) {
+	path, err := target.scope.OpenAlertsURL(target.name)
 	if err != nil {
 		return nil, errors.Wrap(err, "Failed to OpenAlertsURL")
 	}
 
-	alerts, err := NewPageFetcher[DependabotAlert](c).FetchAllPages(ctx, listRepoAlertsURL)
-	if IsDependabotAlertsDisabled(err) {
-		return nil, nil
-	}
+	alerts, err := NewPageFetcher[DependabotAlert](c).FetchAllPages(ctx, path)
 	if err != nil {
+		if target.scope == RepoScope && IsDependabotAlertsDisabled(err) {
+			return nil, nil
+		}
 		return nil, errors.Wrap(err, "Failed to FetchAllPages")
 	}
 
-	repo := &SmallRepository{FullName: &ownerRepo}
+	if target.scope == OrgScope {
+		return slice.Map(alerts, func(alert DependabotAlert) SmallDependabotAlert {
+			return alert.ToSmall(alert.ToSmallRepository())
+		}), nil
+	}
+
+	repo := &SmallRepository{FullName: &target.name}
 	return slice.Map(alerts, func(alert DependabotAlert) SmallDependabotAlert {
 		return alert.ToSmall(repo)
 	}), nil
