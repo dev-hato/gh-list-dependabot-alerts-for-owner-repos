@@ -271,6 +271,13 @@ func TestOpenAlertsURLRejectsHostileTargets(t *testing.T) {
 }
 
 func TestListAlertsForOrg(t *testing.T) {
+	t.Run("disabled-alerts response is only skippable for a single repository", func(t *testing.T) {
+		client := newTestGithubClient(t, jsonHandler(t, http.StatusForbidden, `{"message":"Dependabot alerts are disabled for this repository."}`))
+		if _, err := client.ListAlertsForOrg(t.Context(), "foo"); !app.IsDependabotAlertsDisabled(err) {
+			t.Errorf("ListAlertsForOrg() error = %v, want disabled-alerts error", err)
+		}
+	})
+
 	t.Run("success attaches the alert's own repository", func(t *testing.T) {
 		client := newTestGithubClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Path != "/orgs/foo/dependabot/alerts" {
