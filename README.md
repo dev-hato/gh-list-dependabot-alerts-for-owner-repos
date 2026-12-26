@@ -2,51 +2,48 @@
 
 English | [日本語](README.ja.md)
 
-A GitHub CLI extension that lists Dependabot alerts (vulnerability alerts from Dependabot).
-It covers every repository owned by an organization or a user.
+List **open** Dependabot alerts as JSON with the GitHub CLI.
 
-## What it does
+## Install
 
-- With `--org`: fetches alerts for every repository under the specified organization.
-- Without `--org`: fetches alerts for every repository owned by the `gh`-authenticated account.
-
-## Requirements
-
-- The `gh` command must be installed and authenticated (e.g. via `gh auth login`).
-- You must be authenticated as an account with permission to view Dependabot alerts.
-
-## Installation
+Authenticate with `gh auth login` using an account that can view alerts for
+the target repositories. The extension uses the credentials of `gh`.
 
 ```sh
 gh extension install dev-hato/gh-list-dependabot-alerts-for-owner-repos
 ```
 
-## Usage
+## Choose a scope
 
-To fetch alerts for all repositories under an organization:
+To query an organization, replace `octo-org` with its login. The extension
+uses the organization's alerts endpoint directly.
 
 ```sh
-gh list-dependabot-alerts-for-owner-repos --org <organization>
+gh list-dependabot-alerts-for-owner-repos --org octo-org
 ```
 
-To fetch alerts for all repositories owned by the authenticated user, run it with no flags:
+For repositories you own, omit `--org`. This skips archived repositories and
+those where you are only a collaborator. It also skips repositories where
+GitHub explicitly reports that Dependabot alerts are disabled.
 
 ```sh
 gh list-dependabot-alerts-for-owner-repos
 ```
 
-### Options
+Use `--help` or `-h` to see the options.
 
-| Option         | Description              |
-| -------------- | ------------------------ |
-| `--org`        | Target organization name |
-| `-h`, `--help` | Show usage help and exit |
+## Reading the result
 
-## Example output
+- Standard output contains one JSON array. An empty result is `[]`. Fields
+  absent from GitHub's response may be omitted.
+- `Call <path>` on standard error shows progress. Personal repositories are
+  queried in parallel, but all requests share one rate limiter.
+  A pause between requests is normal.
+- A failed fetch or an exceeded response limit stops the command with exit
+  code 1. Check the exit status before processing the output. The extension
+  collects all pages before printing the array.
 
-The results are printed to standard output as a JSON array like the following:
-
-<!-- jscpd:ignore-start -->
+### Example output
 
 ```json
 [
@@ -74,27 +71,15 @@ The results are printed to standard output as a JSON array like the following:
 ]
 ```
 
-<!-- jscpd:ignore-end -->
-
 ## Development
 
-First, install your local code as an extension:
+Run the tests and inspect the local CLI without querying GitHub:
 
 ```sh
-gh extension install .
+go test ./...
+go run . --help
 ```
 
-Then, each time you change the code and want to verify it, run the following command:
-
-```sh
-go build && gh list-dependabot-alerts-for-owner-repos <args>
-```
-
-## Note: about the wait times
-
-During execution, log lines like `Call <path>` are printed to standard error before each API call.
-A short wait may be inserted beforehand to keep the request rate steady.
-When `--org` is omitted, the authenticated user's own repositories are targeted.
-In that case, alerts for each repository are fetched in parallel.
-All requests still share the same rate limit.
-The more target repositories there are, the longer the run takes to complete.
+For a local installation, run `gh extension install .` once in this checkout.
+Run `go build` after each change. Use the commands
+in [Choose a scope](#choose-a-scope) to exercise the rebuilt extension.
