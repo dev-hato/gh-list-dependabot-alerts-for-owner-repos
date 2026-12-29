@@ -2,12 +2,21 @@
 
 - Keep `README.md` and `README.ja.md` aligned on flags, scope and output.
   See `README.md` for local setup. Run `go test ./...` and `go run . --help`.
-- Edit `.rulesync/rules/overview.md`. Run `bun install --ignore-scripts`
+- Edit `.rulesync/rules/`, not the generated `AGENTS.md`, `CLAUDE.md`,
+  `.claude/rules/`, `.github/copilot-instructions.md` or
+  `.github/instructions/`. Run `bun install --ignore-scripts`
   and `bun run rulesync generate` to regenerate.
 - Use English for commit messages, PR titles and descriptions. Omit session
   URLs and `Claude-Session:` trailers. Co-author credits are fine.
 
-## Changes in internal/app
+## Security
+
+Report vulnerabilities privately and reproduce security fixes with tests
+that fail before the fix.
+
+<!-- markdownlint-disable-file MD025 -->
+
+# Changes in internal/app
 
 - Keep application logic in `internal/app` and reusable helpers outside it.
   Test through exported APIs in `app_test`. Inject a fake client via
@@ -37,10 +46,9 @@
   before page decoding. Preserve Unix socket configuration and apply the
   same error cap to fake transports in tests.
 
-## Security and CI
+# CI
 
-Report vulnerabilities privately and reproduce security fixes with tests
-that fail before the fix. Pass workflow inputs via `env:`, quote shell
+Pass workflow inputs via `env:`, quote shell
 variables and avoid `eval`. Limit permissions and keep credential persistence
 and install scripts disabled in write jobs. Pin external Actions to full
 commit SHAs and avoid newly published dependencies.
