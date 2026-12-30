@@ -1,7 +1,7 @@
 # Working on the Dependabot alerts extension
 
 - Keep `README.md` and `README.ja.md` aligned on flags, scope and output.
-  See `README.md` for local setup. Run `go test ./...` and `go run . --help`.
+  See `README.md` for local setup.
 - Edit `.rulesync/rules/`, not the generated `AGENTS.md`, `CLAUDE.md`,
   `.claude/rules/`, `.github/copilot-instructions.md` or
   `.github/instructions/`. Run `bun install --ignore-scripts`

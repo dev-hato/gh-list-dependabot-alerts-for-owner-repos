@@ -1,7 +1,7 @@
 # Working on the Dependabot alerts extension
 
 - Keep `README.md` and `README.ja.md` aligned on flags, scope and output.
-  See `README.md` for local setup. Run `go test ./...` and `go run . --help`.
+  See `README.md` for local setup.
 - Edit `.rulesync/rules/`, not the generated `AGENTS.md`, `CLAUDE.md`,
   `.claude/rules/`, `.github/copilot-instructions.md` or
   `.github/instructions/`. Run `bun install --ignore-scripts`
@@ -48,7 +48,5 @@ that fail before the fix.
 
 # CI
 
-Pass workflow inputs via `env:`, quote shell
-variables and avoid `eval`. Limit permissions and keep credential persistence
-and install scripts disabled in write jobs. Pin external Actions to full
-commit SHAs and avoid newly published dependencies.
+Avoid `eval`. Limit permissions and keep install scripts disabled in write
+jobs. Avoid newly published dependencies.
