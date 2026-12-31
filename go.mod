@@ -6,7 +6,6 @@ require (
 	github.com/cli/go-gh/v2 v2.17.1
 	github.com/cockroachdb/errors v1.14.0
 	github.com/google/go-cmp v0.7.0
-	github.com/google/go-github/v93 v93.0.0
 	github.com/google/go-github/v94 v94.0.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/time v0.16.0
@@ -25,6 +24,7 @@ require (
 	github.com/github/actions-lockfile/go v0.0.6 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	github.com/gogo/protobuf v1.3.2 // indirect
+	github.com/google/go-github/v93 v93.0.0 // indirect
 	github.com/google/go-querystring v1.2.0 // indirect
 	github.com/henvic/httpretty v0.2.0 // indirect
 	github.com/kr/pretty v0.3.1 // indirect

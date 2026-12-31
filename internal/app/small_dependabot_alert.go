@@ -1,6 +1,6 @@
 package app
 
-import "github.com/google/go-github/v93/github"
+import "github.com/google/go-github/v94/github"
 
 type SmallDependabotSecurityAdvisory struct {
 	Summary  *string `json:"summary,omitempty"`
