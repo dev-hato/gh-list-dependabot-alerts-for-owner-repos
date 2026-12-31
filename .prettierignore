@@ -1,0 +1,4 @@
+# rulesync output differs from Prettier's formatting, and regenerating it
+# reverts any reformatting, so exclude it from the check.
+.claude/rules/
+.github/instructions/
