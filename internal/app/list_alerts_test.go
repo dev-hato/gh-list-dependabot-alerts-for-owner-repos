@@ -313,8 +313,8 @@ func TestListAlertsForOrg(t *testing.T) {
 		client := newTestGithubClient(t, jsonHandler(t, http.StatusInternalServerError, `{"message":"boom"}`))
 
 		_, err := client.ListAlertsForOrg(context.Background(), "foo")
-		if err == nil || !strings.Contains(err.Error(), "Failed to FetchAllPages") {
-			t.Errorf("ListAlertsForOrg() error = %v, want it to mention fetchAllPages", err)
+		if err == nil || !strings.Contains(err.Error(), "Failed to fetchOpenAlerts: Failed to FetchAllPages") {
+			t.Errorf("ListAlertsForOrg() error = %v, want it to mention fetchOpenAlerts and FetchAllPages", err)
 		}
 	})
 
@@ -380,7 +380,7 @@ func TestFetchAlertsForRepo(t *testing.T) {
 				return jsonHandler(t, http.StatusNotFound, `{"message":"Not Found"}`)
 			},
 			wantErr:         true,
-			wantErrContains: "Failed to FetchAllPages",
+			wantErrContains: "Failed to fetchOpenAlerts: Failed to FetchAllPages",
 		},
 		"non-HTTP error is wrapped": {
 			handler: func(t *testing.T) http.HandlerFunc {

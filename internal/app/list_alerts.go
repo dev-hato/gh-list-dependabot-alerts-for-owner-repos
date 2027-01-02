@@ -88,7 +88,7 @@ func (c *GithubClient) ListAlerts(ctx context.Context, org string) ([]SmallDepen
 func (c *GithubClient) ListAlertsForOrg(ctx context.Context, org string) ([]SmallDependabotAlert, error) {
 	alerts, err := c.fetchOpenAlerts(ctx, alertsTarget{scope: OrgScope, name: org})
 	if err != nil {
-		return nil, err
+		return nil, errors.Wrap(err, "Failed to fetchOpenAlerts")
 	}
 
 	return slice.Map(alerts, func(alert DependabotAlert) SmallDependabotAlert {
@@ -116,7 +116,7 @@ func (c *GithubClient) FetchAlertsForRepo(ctx context.Context, ownerRepo string)
 		return nil, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, errors.Wrap(err, "Failed to fetchOpenAlerts")
 	}
 
 	repo := &SmallRepository{FullName: &ownerRepo}
