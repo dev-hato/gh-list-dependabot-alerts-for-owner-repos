@@ -86,14 +86,9 @@ func (c *GithubClient) ListAlerts(ctx context.Context, org string) ([]SmallDepen
 }
 
 func (c *GithubClient) ListAlertsForOrg(ctx context.Context, org string) ([]SmallDependabotAlert, error) {
-	listOrgAlertsURL, err := OrgScope.OpenAlertsURL(org)
+	alerts, err := c.fetchOpenAlerts(ctx, alertsTarget{scope: OrgScope, name: org})
 	if err != nil {
-		return nil, errors.Wrap(err, "Failed to OpenAlertsURL")
-	}
-
-	alerts, err := NewPageFetcher[DependabotAlert](c).FetchAllPages(ctx, listOrgAlertsURL)
-	if err != nil {
-		return nil, errors.Wrap(err, "Failed to FetchAllPages")
+		return nil, errors.Wrap(err, "Failed to fetchOpenAlerts")
 	}
 
 	return slice.Map(alerts, func(alert DependabotAlert) SmallDependabotAlert {
@@ -116,23 +111,33 @@ func IsDependabotAlertsDisabled(err error) bool {
 // FetchAlertsForRepo fetches the open Dependabot alerts for a single "owner/repo".
 // It returns (nil, nil) when Dependabot alerts are disabled for the repository.
 func (c *GithubClient) FetchAlertsForRepo(ctx context.Context, ownerRepo string) ([]SmallDependabotAlert, error) {
-	listRepoAlertsURL, err := RepoScope.OpenAlertsURL(ownerRepo)
-	if err != nil {
-		return nil, errors.Wrap(err, "Failed to OpenAlertsURL")
-	}
-
-	alerts, err := NewPageFetcher[DependabotAlert](c).FetchAllPages(ctx, listRepoAlertsURL)
+	alerts, err := c.fetchOpenAlerts(ctx, alertsTarget{scope: RepoScope, name: ownerRepo})
 	if IsDependabotAlertsDisabled(err) {
 		return nil, nil
 	}
 	if err != nil {
-		return nil, errors.Wrap(err, "Failed to FetchAllPages")
+		return nil, errors.Wrap(err, "Failed to fetchOpenAlerts")
 	}
 
 	repo := &SmallRepository{FullName: &ownerRepo}
 	return slice.Map(alerts, func(alert DependabotAlert) SmallDependabotAlert {
 		return alert.ToSmall(repo)
 	}), nil
+}
+
+type alertsTarget struct {
+	scope AlertsScope
+	name  string
+}
+
+func (c *GithubClient) fetchOpenAlerts(ctx context.Context, target alertsTarget) ([]DependabotAlert, error) {
+	path, err := target.scope.OpenAlertsURL(target.name)
+	if err != nil {
+		return nil, errors.Wrap(err, "Failed to OpenAlertsURL")
+	}
+
+	alerts, err := NewPageFetcher[DependabotAlert](c).FetchAllPages(ctx, path)
+	return alerts, errors.Wrap(err, "Failed to FetchAllPages")
 }
 
 // ListAlertsForUser fetches alerts for every non-archived repository owned by the authenticated user,
