@@ -5,7 +5,7 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/add-to-task-list.yml':
         - 'actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e'
-        - 'dev-hato/actions-add-to-projects@3f6870416d1ebf4eae418af990a83780bdd45f1f'
+        - 'dev-hato/actions-add-to-projects@4a1c261fe457663c1e1e76d72fa6137857153d11'
     '.github/workflows/format-json-yml.yml':
         - 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1'
         - 'actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e'
@@ -101,9 +101,9 @@ dependencies:
         uses:
             - 'actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32'
             - 'actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c'
-    'dev-hato/actions-add-to-projects@3f6870416d1ebf4eae418af990a83780bdd45f1f':
-        ref: 'v1.0.15'
-        commit: 'sha1-3f6870416d1ebf4eae418af990a83780bdd45f1f'
+    'dev-hato/actions-add-to-projects@4a1c261fe457663c1e1e76d72fa6137857153d11':
+        ref: 'v1.0.17'
+        commit: 'sha1-4a1c261fe457663c1e1e76d72fa6137857153d11'
         owner_id: 68012105
         repo_id: 526394375
         uses:
